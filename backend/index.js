@@ -6,10 +6,10 @@ dotenv.config();
 
 const app = express();
 app.use(express.json());
-
 app.use(express.static("public"));
 
 const PORT = process.env.PORT || 5050;
+
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGO_URI)
@@ -19,215 +19,228 @@ mongoose.connect(process.env.MONGO_URI)
     process.exit(1);
 });
 
-// Employee Schema
-const employeeSchema = new mongoose.Schema({
 
-    employeeId:{
-        type:String,
-        unique:true
-    },
+// Book Schema
+const bookSchema = new mongoose.Schema({
 
-    fullName:{
+    title:{
         type:String,
         required:true
     },
 
-    email:{
+    author:{
+        type:String,
+        required:true
+    },
+
+    isbn:{
         type:String,
         required:true,
         unique:true
     },
 
-    phoneNumber:{
+    genre:{
         type:String,
         required:true
     },
 
-    department:{
+    publisher:{
         type:String,
         required:true
     },
 
-    designation:{
-        type:String,
-        required:true
+    publicationYear:{
+        type:Number
     },
 
-    salary:{
+    totalCopies:{
         type:Number,
         required:true,
-        min:0
+        min:1
     },
 
-    dateOfJoining:{
-        type:Date,
-        required:true
+    availableCopies:{
+        type:Number
     },
 
-    employmentType:{
+    shelfLocation:{
+        type:String
+    },
+
+    bookType:{
         type:String,
-        enum:["Full-time","Part-time","Contract"],
-        required:true
+        enum:["Reference","Circulating"]
     },
 
     status:{
         type:String,
-        enum:["Active","Inactive"],
-        default:"Active"
+        enum:["Available","Checked Out"],
+        default:"Available"
     }
 
-},{timestamps:true})
+},{timestamps:true});
 
-const Employee = mongoose.model("Employee",employeeSchema);
+const Book = mongoose.model("Book",bookSchema);
 
 
 
-// Create Employee
-app.post("/employees",async(req,res)=>{
+/* =========================
+   CREATE BOOK
+========================= */
+
+app.post("/books",async(req,res)=>{
 try{
 
-const employee = new Employee(req.body);
+const book = new Book(req.body);
 
-await employee.save();
+await book.save();
 
-res.status(201).json(employee);
+res.status(201).json(book);
 
 }catch(error){
 
 res.status(400).json({message:error.message})
 
 }
-})
+});
 
 
 
+/* =========================
+   GET ALL BOOKS
+========================= */
 
-// Get All Employees
-app.get("/employees",async(req,res)=>{
+app.get("/books",async(req,res)=>{
 try{
 
-const employees = await Employee.find();
+const books = await Book.find();
 
-res.status(200).json(employees);
+res.status(200).json(books);
 
 }catch(error){
 
 res.status(500).json({message:error.message})
 
 }
-})
+});
 
 
 
+/* =========================
+   GET BOOK BY ID
+========================= */
 
-// Get Employee by ID
-app.get("/employees/:id",async(req,res)=>{
+app.get("/books/:id",async(req,res)=>{
 try{
 
-const employee = await Employee.findById(req.params.id);
+const book = await Book.findById(req.params.id);
 
-if(!employee){
-
-return res.status(404).json({message:"Employee not found"})
-
+if(!book){
+return res.status(404).json({message:"Book not found"});
 }
 
-res.json(employee)
+res.status(200).json(book);
 
 }catch(error){
 
 res.status(500).json({message:error.message})
 
 }
-})
+});
 
 
 
+/* =========================
+   UPDATE BOOK
+========================= */
 
-// Update Employee
-app.put("/employees/:id",async(req,res)=>{
+app.put("/books/:id",async(req,res)=>{
 try{
 
-const employee = await Employee.findByIdAndUpdate(
-
+const book = await Book.findByIdAndUpdate(
 req.params.id,
 req.body,
 {new:true}
-
 );
 
-if(!employee){
-
-return res.status(404).json({message:"Employee not found"})
-
+if(!book){
+return res.status(404).json({message:"Book not found"});
 }
 
-res.json(employee)
+res.status(200).json(book);
 
 }catch(error){
 
 res.status(500).json({message:error.message})
 
 }
-})
+});
 
 
 
+/* =========================
+   DELETE BOOK
+========================= */
 
-// Delete Employee
-app.delete("/employees/:id",async(req,res)=>{
+app.delete("/books/:id",async(req,res)=>{
 try{
 
-const employee = await Employee.findByIdAndDelete(req.params.id);
+const book = await Book.findByIdAndDelete(req.params.id);
 
-if(!employee){
-
-return res.status(404).json({message:"Employee not found"})
-
+if(!book){
+return res.status(404).json({message:"Book not found"});
 }
 
-res.json({message:"Employee deleted successfully"})
+res.status(200).json({message:"Book deleted successfully"});
 
 }catch(error){
 
 res.status(500).json({message:error.message})
 
 }
-})
+});
 
 
 
+/* =========================
+   SEARCH BOOK
+========================= */
 
-// Search Employee
-app.get("/employees/search",async(req,res)=>{
+app.get("/books/search",async(req,res)=>{
 try{
 
-const name = req.query.name;
-const department = req.query.department;
+const title = req.query.title;
 
-const employees = await Employee.find({
+const books = await Book.find({
+title:{$regex:title,$options:"i"}
+});
 
-$or:[
-{fullName:{$regex:name,$options:"i"}},
-{department:{$regex:department,$options:"i"}}
-]
-
-})
-
-res.json(employees)
+res.status(200).json(books);
 
 }catch(error){
 
 res.status(500).json({message:error.message})
 
 }
-})
+});
 
 
 
-// Start Server
+/* =========================
+   ERROR HANDLING MIDDLEWARE
+========================= */
+
+app.use((err,req,res,next)=>{
+console.error(err.stack);
+res.status(500).json({message:"Server Error"});
+});
+
+
+
+/* =========================
+   START SERVER
+========================= */
+
 app.listen(PORT,()=>{
-
-console.log(`Server running on port ${PORT}`)
-
-})
+console.log(`Server running on port ${PORT}`);
+});

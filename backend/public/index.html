@@ -1,19 +1,22 @@
 <!DOCTYPE html>
 <html>
+
 <head>
-<title>Employee Management</title>
+
+<title>Library Management System</title>
 
 <style>
+
 body{
-font-family: Arial;
+font-family:Arial;
 text-align:center;
 margin:40px;
 }
 
 table{
 margin:auto;
-border-collapse: collapse;
-width:80%;
+border-collapse:collapse;
+width:90%;
 }
 
 th,td{
@@ -27,29 +30,38 @@ font-size:16px;
 margin:20px;
 cursor:pointer;
 }
+
 </style>
 
 </head>
 
 <body>
 
-<h1>Employee Management System</h1>
-<a href="/employees">
-<button>Show Employees</button>
-</a>
-<button onclick="getEmployees()">Show Employees</button>
+<h1>Library Management System</h1>
 
-<table id="employeeTable">
+<a href="/books">
+<button>View Raw API (Backend)</button>
+</a>
+
+<button onclick="getBooks()">Show Books in Table</button>
+
+<table id="bookTable">
 
 <thead>
+
 <tr>
-<th>ID</th>
-<th>Name</th>
-<th>Email</th>
-<th>Department</th>
-<th>Designation</th>
-<th>Salary</th>
+
+<th>Title</th>
+<th>Author</th>
+<th>ISBN</th>
+<th>Genre</th>
+<th>Publisher</th>
+<th>Year</th>
+<th>Total Copies</th>
+<th>Status</th>
+
 </tr>
+
 </thead>
 
 <tbody>
@@ -61,27 +73,33 @@ cursor:pointer;
 
 <script>
 
-async function getEmployees(){
+async function getBooks(){
 
-const response = await fetch("/employees");
+const response = await fetch("/books");
 
 const data = await response.json();
 
-const tableBody = document.querySelector("#employeeTable tbody");
+const tableBody = document.querySelector("#bookTable tbody");
 
 tableBody.innerHTML="";
 
-data.forEach(emp=>{
+data.forEach(book=>{
 
 const row = `
+
 <tr>
-<td>${emp.employeeId}</td>
-<td>${emp.fullName}</td>
-<td>${emp.email}</td>
-<td>${emp.department}</td>
-<td>${emp.designation}</td>
-<td>${emp.salary}</td>
+
+<td>${book.title}</td>
+<td>${book.author}</td>
+<td>${book.isbn}</td>
+<td>${book.genre}</td>
+<td>${book.publisher}</td>
+<td>${book.publicationYear}</td>
+<td>${book.totalCopies}</td>
+<td>${book.status}</td>
+
 </tr>
+
 `;
 
 tableBody.innerHTML += row;
@@ -93,4 +111,5 @@ tableBody.innerHTML += row;
 </script>
 
 </body>
+
 </html>
